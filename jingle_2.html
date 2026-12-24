@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Tree Studio</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;min-height:100vh;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(135deg,#071d19,#123c30,#071d19);
+ text-align:center;
+}
+h1{color:#ffd166;margin:10px}
+.subtitle{color:#d1e7dc}
+.app{
+ max-width:850px;margin:20px auto;
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:20px;
+}
+.panel{
+ background:#ffffff12;padding:20px;
+ border:1px solid #ffffff30;border-radius:18px;
+}
+.tree-area{
+ min-height:450px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ position:relative;
+}
+.tree{position:relative;width:260px;height:320px}
+.layer{
+ position:absolute;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:110px solid transparent;
+ border-right:110px solid transparent;border-bottom:125px solid #087443;
+ filter:drop-shadow(0 0 8px #00ff8055);
+}
+.layer.one{top:20px;border-left-width:55px;border-right-width:55px;border-bottom-width:90px}
+.layer.two{top:85px;border-left-width:85px;border-right-width:85px;border-bottom-width:110px}
+.layer.three{top:165px;border-left-width:115px;border-right-width:115px;border-bottom-width:125px}
+.trunk{
+ position:absolute;top:275px;left:50%;transform:translateX(-50%);
+ width:45px;height:55px;background:#89552c;border-radius:5px;
+}
+.star{
+ position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+ color:gold;font-size:42px;z-index:3;
+ text-shadow:0 0 15px gold;
+}
+.decor{
+ position:absolute;z-index:4;font-size:22px;
+ transform:translate(-50%,-50%);
+}
+.light{
+ width:10px;height:10px;border-radius:50%;
+ background:yellow;box-shadow:0 0 12px yellow;
+ animation:glow .8s infinite alternate;
+}
+@keyframes glow{
+ from{opacity:.3;transform:scale(.7)}
+ to{opacity:1;transform:scale(1.3)}
+}
+.controls{display:flex;flex-direction:column;gap:12px;text-align:left}
+label{font-weight:bold}
+select,input,button{
+ padding:11px;border-radius:9px;border:none;font-size:15px;
+}
+button{
+ background:#eab308;color:#222;font-weight:bold;cursor:pointer;
+}
+button:hover{background:#facc15}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tree.snow .layer{border-bottom-color:#d9f4e8}
+.tree.pink .layer{border-bottom-color:#b44b80}
+.tree.blue .layer{border-bottom-color:#2378a5}
+.status{color:#ffe7a0;font-size:14px}
+@media(max-width:650px){
+ .app{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<h1>🎄 Christmas Tree Studio 🎄</h1>
+<p class="subtitle">Design your own magical Christmas tree!</p>
+
+<div class="app">
+
+<div class="panel">
+ <h2>Your Christmas Tree</h2>
+ <div class="tree-area">
+  <div class="tree" id="tree">
+   <div class="star" id="topStar">★</div>
+   <div class="layer one"></div>
+   <div class="layer two"></div>
+   <div class="layer three"></div>
+   <div class="trunk"></div>
+  </div>
+ </div>
+ <p class="status" id="status">Your tree is ready for decoration!</p>
+</div>
+
+<div class="panel">
+ <h2>✨ Customize Your Tree</h2>
+ <div class="controls">
+
+  <label>Choose Tree Style</label>
+  <select id="style" onchange="changeStyle()">
+   <option value="">Classic Green</option>
+   <option value="snow">Snow White</option>
+   <option value="pink">Pink Fantasy</option>
+   <option value="blue">Winter Blue</option>
+  </select>
+
+  <label>Choose Decoration</label>
+  <select id="decoration">
+   <option value="🔴">Red Ornament</option>
+   <option value="🔔">Bell</option>
+   <option value="🎀">Ribbon</option>
+   <option value="⭐">Star</option>
+   <option value="🎁">Gift</option>
+  </select>
+
+  <label>Decoration Colour</label>
+  <input type="color" id="color" value="#ff3333">
+
+  <button onclick="addDecoration()">Add Decoration ➕</button>
+  <button onclick="toggleLights()" id="lightButton">Turn Lights Off 💡</button>
+  <button onclick="toggleStar()">Toggle Tree Star ⭐</button>
+
+  <div class="buttons">
+   <button onclick="addLights()">Add Lights ✨</button>
+   <button onclick="resetTree()">Reset Tree 🔄</button>
+  </div>
+
+ </div>
+</div>
+</div>
+
+<script>
+const tree=document.getElementById("tree");
+let lightsOn=true;
+let decorations=[];
+
+const positions=[
+ [35,30],[65,30],[25,48],[50,45],[75,48],
+ [18,65],[40,65],[60,65],[82,65],
+ [30,80],[50,82],[70,80]
+];
+
+function changeStyle(){
+ tree.className="tree "+document.getElementById("style").value;
+ document.getElementById("status").innerText="Tree style changed!";
+}
+
+function addDecoration(){
+ if(decorations.length>=positions.length){
+  alert("Your tree is full! Reset to decorate again.");
+  return;
+ }
+
+ const emoji=document.getElementById("decoration").value;
+ const color=document.getElementById("color").value;
+ const pos=positions[decorations.length];
+
+ const item=document.createElement("span");
+ item.className="decor";
+ item.innerText=emoji;
+ item.style.left=pos[0]+"%";
+ item.style.top=pos[1]+"%";
+ item.style.color=color;
+ item.style.filter="drop-shadow(0 0 5px "+color+")";
+
+ tree.appendChild(item);
+ decorations.push(item);
+
+ document.getElementById("status").innerText=
+ "Decoration added! Keep decorating!";
+}
+
+function toggleLights(){
+ lightsOn=!lightsOn;
+ document.querySelectorAll(".light").forEach(light=>{
+  light.style.display=lightsOn?"block":"none";
+ });
+ document.getElementById("lightButton").innerText=
+ lightsOn?"Turn Lights Off 💡":"Turn Lights On 💡";
+}
+
+function addLights(){
+ const lightPositions=[
+ [20,45],[80,45],[35,58],[65,58],
+ [20,73],[80,73],[50,25],[50,70]
+ ];
+
+ lightPositions.forEach(pos=>{
+  const light=document.createElement("span");
+  light.className="decor light";
+  light.style.left=pos[0]+"%";
+  light.style.top=pos[1]+"%";
+  light.style.display=lightsOn?"block":"none";
+  tree.appendChild(light);
+ });
+ document.getElementById("status").innerText=
+ "Twinkling Christmas lights added! ✨";
+}
+
+function toggleStar(){
+ const star=document.getElementById("topStar");
+ star.style.display=star.style.display==="none"?"block":"none";
+}
+
+function resetTree(){
+ tree.querySelectorAll(".decor").forEach(item=>item.remove());
+ decorations=[];
+ document.getElementById("style").value="";
+ tree.className="tree";
+ document.getElementById("topStar").style.display="block";
+ lightsOn=true;
+ document.getElementById("lightButton").innerText="Turn Lights Off 💡";
+ document.getElementById("status").innerText="Your tree is ready for decoration!";
+}
+</script>
+</body>
+</html>
