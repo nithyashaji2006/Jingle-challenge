@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Christmas Card Creator</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 25px;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #082b20, #124d35);
+        color: white;
+        text-align: center;
+      }
+      h1 {
+        color: #ffda75;
+      }
+      .container {
+        max-width: 900px;
+        margin: 25px auto;
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 20px;
+      }
+      .panel {
+        background: #ffffff15;
+        padding: 22px;
+        border: 1px solid #ffffff35;
+        border-radius: 16px;
+      }
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        text-align: left;
+      }
+      input,
+      textarea,
+      select,
+      button {
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        font-size: 15px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      button {
+        background: #e7b83f;
+        color: #241b0b;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #ffdc75;
+      }
+      .card {
+        min-height: 380px;
+        padding: 30px 18px;
+        border: 7px solid #d6b45c;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #a51e32;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      }
+      .card h2 {
+        font-family: Georgia, serif;
+        font-size: 36px;
+        margin: 15px 0;
+      }
+      .card p {
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      .card .decor {
+        font-size: 38px;
+        margin: 8px;
+      }
+      .card .from {
+        font-size: 15px;
+        font-style: italic;
+      }
+      .classic {
+        background: #a51e32;
+        color: white;
+      }
+      .snow {
+        background: #d9f1ff;
+        color: #153b62;
+      }
+      .snow .decor {
+        color: #153b62;
+      }
+      .golden {
+        background: #f5e5a9;
+        color: #623b0d;
+      }
+      .golden .decor {
+        color: #a16a13;
+      }
+      @media (max-width: 650px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>🎄 Christmas Card Creator 🎄</h1>
+    <p>Create a personalised greeting for someone special!</p>
+
+    <div class="container">
+      <div class="panel">
+        <h2>✨ Customise Your Card</h2>
+
+        <div class="controls">
+          <label>Choose Template</label>
+          <select id="template" onchange="updateCard()">
+            <option value="classic">Classic Christmas</option>
+            <option value="snow">Winter Wonderland</option>
+            <option value="golden">Golden Christmas</option>
+          </select>
+
+          <label>Your Greeting Message</label>
+          <textarea id="message" oninput="updateCard()">
+Wishing you joy, love and happiness this Christmas!</textarea
+          >
+
+          <label>From</label>
+          <input id="sender" value="With love, Nithya" oninput="updateCard()" />
+
+          <label>Choose a Decoration</label>
+          <select id="decoration" onchange="updateCard()">
+            <option value="🎄">Christmas Tree</option>
+            <option value="⭐">Star</option>
+            <option value="❄️">Snowflakes</option>
+            <option value="🎅">Santa Claus</option>
+            <option value="🔔">Bells</option>
+          </select>
+
+          <label>Custom Background Colour</label>
+          <input
+            type="color"
+            id="color"
+            value="#a51e32"
+            oninput="updateCard()"
+          />
+
+          <button onclick="addDecoration()">Add Decoration ➕</button>
+          <button onclick="resetCard()">Reset Card 🔄</button>
+          <button onclick="downloadCard()">Download Card 📥</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Your Card Preview</h2>
+
+        <div class="card classic" id="card">
+          <div class="decor" id="decorations">🎄 ⭐ ❄️</div>
+          <h2>Merry Christmas!</h2>
+          <p id="previewMessage">
+            Wishing you joy, love and happiness this Christmas!
+          </p>
+          <div class="decor">🎁 🔔 🎅</div>
+          <p class="from" id="previewSender">With love, Nithya</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const card = document.getElementById("card");
+      let extraDecorations = [];
+
+      function updateCard() {
+        const template = document.getElementById("template").value;
+        card.className = "card " + template;
+
+        if (template === "classic") {
+          card.style.background = "#a51e32";
+        } else if (template === "snow") {
+          card.style.background = "#d9f1ff";
+        } else {
+          card.style.background = "#f5e5a9";
+        }
+
+        document.getElementById("previewMessage").innerText =
+          document.getElementById("message").value;
+
+        document.getElementById("previewSender").innerText =
+          document.getElementById("sender").value;
+
+        card.style.backgroundColor = document.getElementById("color").value;
+      }
+
+      function addDecoration() {
+        const emoji = document.getElementById("decoration").value;
+        extraDecorations.push(emoji);
+        document.getElementById("decorations").innerText =
+          "🎄 ⭐ ❄️ " + extraDecorations.join(" ");
+      }
+
+      function resetCard() {
+        document.getElementById("template").value = "classic";
+        document.getElementById("message").value =
+          "Wishing you joy, love and happiness this Christmas!";
+        document.getElementById("sender").value = "With love, Nithya";
+        document.getElementById("decoration").value = "🎄";
+        document.getElementById("color").value = "#a51e32";
+        extraDecorations = [];
+        document.getElementById("decorations").innerText = "🎄 ⭐ ❄️";
+        updateCard();
+      }
+
+      function downloadCard() {
+        const cardHTML = card.outerHTML;
+        const style = document.querySelector("style").innerHTML;
+
+        const fullHTML = `<!DOCTYPE html>
+ <html><head><meta charset="UTF-8">
+ <style>${style}
+ body{display:flex;justify-content:center;align-items:center;
+ min-height:100vh;background:#eee}
+ .card{width:500px;height:400px}
+ </style></head>
+ <body>${cardHTML}</body></html>`;
+
+        const blob = new Blob([fullHTML], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "My_Christmas_Card.html";
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      updateCard();
+    </script>
+  </body>
+</html>
