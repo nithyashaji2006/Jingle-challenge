@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santa's Wishlist 🎅</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px;
+ font-family:Arial,sans-serif;
+ background:#f8eee2;color:#263b2d;
+}
+header{
+ background:linear-gradient(120deg,#941f30,#bd3944);
+ color:white;text-align:center;
+ padding:28px;border-radius:18px;
+}
+header h1{font-size:34px;margin:5px}
+header p{margin:8px}
+.container{max-width:1000px;margin:25px auto}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:14px;margin-bottom:20px;
+}
+.stat,.panel{
+ background:white;padding:20px;
+ border-radius:14px;
+ box-shadow:0 3px 12px #00000010;
+}
+.stat{text-align:center}
+.stat h2{color:#a52738;margin:8px}
+.layout{
+ display:grid;grid-template-columns:1fr 1.4fr;
+ gap:20px;
+}
+h2{color:#9d2939}
+form{display:flex;flex-direction:column;gap:12px}
+input,select,button{
+ padding:12px;border-radius:8px;
+ border:1px solid #ddd;font-size:15px;
+}
+button{
+ background:#a52738;color:white;
+ border:none;font-weight:bold;cursor:pointer;
+}
+button:hover{background:#741b29}
+button.secondary{background:#28734a}
+button.danger{background:#777}
+button.small{padding:7px 10px;font-size:13px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.gift{
+ border:1px solid #eaded2;border-radius:12px;
+ padding:13px;margin:12px 0;
+ background:#fffaf5;
+}
+.gift h3{margin:5px 0;color:#9d2939}
+.gift p{margin:6px 0;font-size:14px}
+.wanted{color:#d18a00;font-weight:bold}
+.toolbar{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}
+.toolbar select{flex:1;min-width:120px}
+.meter{
+ height:13px;background:#eee;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+.meter-fill{
+ height:100%;width:50%;
+ background:linear-gradient(90deg,#2b965e,#e7bd42);
+ transition:width .3s;
+}
+#empty{text-align:center;color:#888;padding:25px}
+#message{
+ display:none;background:#e4f4e9;
+ padding:18px;border-radius:12px;
+ margin-top:15px;text-align:center;
+}
+.total{font-size:23px;font-weight:bold;color:#28734a}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🎅 Santa's Wishlist 🎄</h1>
+ <p>Make your Christmas wishes come true!</p>
+</header>
+
+<div class="container">
+
+ <div class="stats">
+  <div class="stat">
+   <p>🎁 Total Gifts</p>
+   <h2 id="count">0</h2>
+  </div>
+  <div class="stat">
+   <p>💰 Total Budget</p>
+   <h2 id="budget">₹0</h2>
+  </div>
+  <div class="stat">
+   <p>⭐ Most Wanted</p>
+   <h2 id="wantedCount">0</h2>
+  </div>
+ </div>
+
+ <div class="layout">
+
+  <section class="panel">
+   <h2>🎁 Add a Gift</h2>
+
+   <form id="giftForm">
+    <input id="giftName" placeholder="Gift name" required>
+
+    <input id="price" type="number" min="0"
+    step="0.01" placeholder="Price (₹)" required>
+
+    <select id="category">
+     <option value="Electronics">Electronics</option>
+     <option value="Clothing">Clothing</option>
+     <option value="Books">Books</option>
+     <option value="Toys">Toys</option>
+     <option value="Accessories">Accessories</option>
+     <option value="Other">Other</option>
+    </select>
+
+    <select id="priority">
+     <option value="High">High Priority</option>
+     <option value="Medium">Medium Priority</option>
+     <option value="Low">Low Priority</option>
+    </select>
+
+    <button type="submit" id="saveButton">Add to Wishlist ➕</button>
+    <button type="button" class="danger" onclick="clearForm()">Clear Form</button>
+   </form>
+
+   <hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+
+   <h2>😇 Nice or Naughty Meter</h2>
+   <div class="meter">
+    <div class="meter-fill" id="meterFill"></div>
+   </div>
+   <p id="meterText">Nice level: 50% 😇</p>
+   <button class="secondary" onclick="beNice()">I Promise to Be Nice! 🎄</button>
+  </section>
+
+  <section class="panel">
+   <h2>📜 My Wishlist</h2>
+
+   <div class="toolbar">
+    <select id="filter" onchange="render()">
+     <option value="All">All Categories</option>
+     <option value="Electronics">Electronics</option>
+     <option value="Clothing">Clothing</option>
+     <option value="Books">Books</option>
+     <option value="Toys">Toys</option>
+     <option value="Accessories">Accessories</option>
+     <option value="Other">Other</option>
+    </select>
+
+    <select id="sort" onchange="render()">
+     <option value="default">Default Order</option>
+     <option value="price">Price: Low to High</option>
+     <option value="priority">High Priority First</option>
+    </select>
+   </div>
+
+   <div id="giftList"></div>
+   <p id="empty">Your wishlist is empty. Add your first gift! 🎁</p>
+
+   <button class="secondary" style="width:100%;margin-top:15px"
+   onclick="sendToSanta()">Send Wishlist to Santa 🎅</button>
+
+   <div id="message">
+    <h2>🎄 Wishlist Sent Successfully!</h2>
+    <p>Santa has received your Christmas wishes!</p>
+    <p>Keep spreading kindness and joy! ❤️</p>
+   </div>
+  </section>
+
+ </div>
+</div>
+
+<script>
+let gifts=JSON.parse(localStorage.getItem("santaGifts")||"[]");
+let editingId=null;
+let niceLevel=50;
+
+const form=document.getElementById("giftForm");
+
+form.addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const name=document.getElementById("giftName").value.trim();
+ const price=Number(document.getElementById("price").value);
+ const category=document.getElementById("category").value;
+ const priority=document.getElementById("priority").value;
+
+ if(!name || !Number.isFinite(price) || price<0){
+  alert("Please enter valid gift details.");
+  return;
+ }
+
+ if(editingId!==null){
+  const gift=gifts.find(g=>g.id===editingId);
+  gift.name=name;
+  gift.price=price;
+  gift.category=category;
+  gift.priority=priority;
+  editingId=null;
+ }else{
+  gifts.push({
+   id:Date.now(),
+   name,price,category,priority,
+   wanted:false
+  });
+ }
+
+ save();
+ clearForm();
+ render();
+});
+
+function save(){
+ localStorage.setItem("santaGifts",JSON.stringify(gifts));
+}
+
+function clearForm(){
+ form.reset();
+ editingId=null;
+ document.getElementById("saveButton").innerText="Add to Wishlist ➕";
+}
+
+function editGift(id){
+ const gift=gifts.find(g=>g.id===id);
+ if(!gift)return;
+
+ document.getElementById("giftName").value=gift.name;
+ document.getElementById("price").value=gift.price;
+ document.getElementById("category").value=gift.category;
+ document.getElementById("priority").value=gift.priority;
+
+ editingId=id;
+ document.getElementById("saveButton").innerText="Update Gift ✏️";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteGift(id){
+ if(confirm("Are you sure you want to remove this gift?")){
+  gifts=gifts.filter(g=>g.id!==id);
+  save();
+  render();
+ }
+}
+
+function toggleWanted(id){
+ const gift=gifts.find(g=>g.id===id);
+ if(!gift)return;
+ gift.wanted=!gift.wanted;
+ save();
+ render();
+}
+
+function render(){
+ const list=document.getElementById("giftList");
+ list.innerHTML="";
+
+ const filter=document.getElementById("filter").value;
+ const sort=document.getElementById("sort").value;
+
+ let visible=gifts.filter(g=>
+  filter==="All" || g.category===filter
+ );
+
+ if(sort==="price")visible.sort((a,b)=>a.price-b.price);
+ if(sort==="priority"){
+  const order={High:1,Medium:2,Low:3};
+  visible.sort((a,b)=>order[a.priority]-order[b.priority]);
+ }
+
+ document.getElementById("empty").style.display=
+ visible.length===0?"block":"none";
+
+ visible.forEach(g=>{
+  const item=document.createElement("div");
+  item.className="gift";
+
+  const title=document.createElement("h3");
+  title.textContent=(g.wanted?"⭐ ":"🎁 ")+g.name;
+
+  const details=document.createElement("p");
+  details.textContent=
+   "Price: ₹"+g.price.toFixed(2)+
+   " | Category: "+g.category+
+   " | Priority: "+g.priority;
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const wanted=document.createElement("button");
+  wanted.className="small";
+  wanted.textContent=g.wanted?"Unmark ⭐":"Most Wanted ⭐";
+  wanted.onclick=()=>toggleWanted(g.id);
+
+  const edit=document.createElement("button");
+  edit.className="small secondary";
+  edit.textContent="Edit ✏️";
+  edit.onclick=()=>editGift(g.id);
+
+  const del=document.createElement("button");
+  del.className="small danger";
+  del.textContent="Delete 🗑️";
+  del.onclick=()=>deleteGift(g.id);
+
+  actions.append(wanted,edit,del);
+  item.append(title,details,actions);
+  list.appendChild(item);
+ });
+
+ document.getElementById("count").innerText=gifts.length;
+
+ const total=gifts.reduce((sum,g)=>sum+g.price,0);
+ document.getElementById("budget").innerText=
+  "₹"+total.toLocaleString("en-IN");
+
+ document.getElementById("wantedCount").innerText=
+  gifts.filter(g=>g.wanted).length;
+}
+
+function beNice(){
+ niceLevel=Math.min(100,niceLevel+10);
+ document.getElementById("meterFill").style.width=niceLevel+"%";
+ document.getElementById("meterText").innerText=
+  "Nice level: "+niceLevel+"% 😇";
+}
+
+function sendToSanta(){
+ if(gifts.length===0){
+  alert("Add at least one gift before sending your wishlist!");
+  return;
+ }
+
+ const text=gifts.map(g=>
+  g.name+" - ₹"+g.price+" ("+g.priority+" priority)"
+ ).join("\n");
+
+ const total=gifts.reduce((sum,g)=>sum+g.price,0);
+
+ const mailBody=
+  "Dear Santa,\n\nHere is my Christmas wishlist:\n\n"+
+  text+"\n\nTotal budget: ₹"+total+
+  "\n\nThank you!";
+
+ document.getElementById("message").style.display="block";
+ document.getElementById("message").scrollIntoView({behavior:"smooth"});
+
+ const link=document.createElement("a");
+ link.href="mailto:?subject="+encodeURIComponent("My Christmas Wishlist")+
+  "&body="+encodeURIComponent(mailBody);
+ link.innerText="Open email to send wishlist to Santa ✉️";
+ link.style.display="block";
+ link.style.marginTop="12px";
+ link.style.color="#28734a";
+
+ document.getElementById("message").appendChild(link);
+}
+
+render();
+</script>
+
+</body>
+</html>
